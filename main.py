@@ -11,8 +11,8 @@ import pygame
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 pygame.init()                                      # Start PyGame so we can use it
-screen = pygame.display.set_mode((600, 700))       # Create a 600 by 700 pixel window
-pygame.display.set_caption("Pioneer Clicker")      # Text shown in the window's title bar
+screen = pygame.display.set_mode((700, 900))       # Create a 700 by 900 pixel window
+pygame.display.set_caption("Slime Clicker")      # Text shown in the window's title bar
 font = pygame.font.Font(None, 48)                  # Default font, size 48, used for drawing text
 clock = pygame.time.Clock()                        # Controls how fast the game loop runs
 
@@ -22,30 +22,37 @@ logo_img = pygame.image.load("Store.png")
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
-click_rect = click_img.get_rect(topleft=(150, 30))   # Pete sits near the top of the window
+click_rect = click_img.get_rect(topleft=(150, 30))   # Slime sits near the top of the window
 logo_rect = logo_img.get_rect(topleft=(180, 540))    # Logo sits below the text
 
+click_sound = pygame.mixer.Sound("click_sound.ogg")
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned
-ppc = 1       # Points Per Click, how much each click of Pete is worth
+ppc = 1       # Points Per Click, how much each click of the slime is worth
 cost = 100    # How much the next upgrade costs
+jump_height = 0  # How high the slime is jumping. Starts at 0, which means it's on the ground.
 
 # === MAIN GAME LOOP ===
 # This loop runs over and over until the player closes the window.
 # Each pass through the loop is called a "frame".
 running = True
 while running:
-
+    
+    if jump_height < 0:
+        jump_height = jump_height + 1         # If the slime is in the air, it falls down a bit each frame
     # --- Handle events (clicks, keys, closing the window) ---
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False                        # Player clicked the X to close the window
 
+
         if event.type == pygame.MOUSEBUTTONDOWN:
-            # Did the player click on Pete?
+            # Did the player click on the slime?
             # collidepoint checks if the mouse position is inside the rect.
             if click_rect.collidepoint(event.pos):
                 score = score + ppc                # Reward the player with ppc points
+                jump_height = -50                      # Make the slime jump up a bit
+                click_sound.play()                 # Play the click sound
 
             # Did the player click on the logo AND have enough score to afford it?
             if logo_rect.collidepoint(event.pos) and score >= cost:
@@ -58,6 +65,7 @@ while running:
     screen.fill((255, 255, 255))                   # White background. Colors are (Red, Green, Blue).
 
     # blit means "paste this image onto the screen at this position".
+    click_rect = click_img.get_rect(topleft=(150, 30 + jump_height))   # Slime sits near the top of the window
     screen.blit(click_img, click_rect)
 
     # font.render turns a string into a text image. Then we blit it onto the screen.
